@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  /* Surfaces */
+  --color-canvas: #F8F7F2;
+  --color-surface: #FFFFFF;
+  --color-subtle: #EFECE3;
+  --color-mint-tint: #EAF3EC;
+  --color-amber-tint: #FDF3E1;
+  --color-red-tint: #FDECEC;
+
+  /* Brand & Actions */
+  --color-canopy: #123722;
+  --color-forest: #1B5132;
+  --color-forest-hover: #236840;
+  --color-terracotta: #B54718;
+  --color-terracotta-hover: #9A3B13;
+  --color-turmeric: #D97706;
+  --color-turmeric-ink: #8F4700;
+  --color-whatsapp: #126E38;
+  --color-whatsapp-hover: #0E5A2E;
+
+  /* Text & Borders */
+  --color-ink: #16211A;
+  --color-ink-soft: #3D4C42;
+  --color-ink-muted: #56665B;
+  --color-line: #C8D0C9;
+  --color-line-strong: #8A998E;
+
+  /* Semantic Status */
+  --color-safe: #165C32;
+  --color-warn: #8A4500;
+  --color-danger: #A61B1B;
+  --color-info: #154D78;
+
+  /* Bilingual Font Families */
+  --font-sans: var(--font-inter), var(--font-noto-tamil), "Inter", "Noto Sans Tamil", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  /* High-visibility focus ring for keyboard & outdoor accessibility */
+  :focus-visible {
+    outline: 3px solid var(--color-turmeric);
+    outline-offset: 2px;
+  }
+}
+
+/* Smooth horizontal scroll without ugly bars while keeping keyboard/arrow UX */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

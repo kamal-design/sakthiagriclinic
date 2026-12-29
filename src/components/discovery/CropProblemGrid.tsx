@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { CROP_TILES, PROBLEM_TILES } from "@/lib/data";
 import { useApp } from "@/components/providers/AppProviders";
 

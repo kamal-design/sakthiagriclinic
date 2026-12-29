@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import {
   Languages,
   Menu,
@@ -36,9 +35,9 @@ export function SiteHeader() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-canopy text-white shadow-md">
+    <header className="sticky top-0 z-40 bg-brand-gradient text-white shadow-md">
       {/* Top Trust / Missed-Call Strip */}
-      <div className="border-b border-white/15 bg-canopy/95">
+      <div className="border-b border-white/20 bg-canopy/40">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-1.5 text-xs font-semibold">
           <div className="flex items-center gap-2 truncate">
             <span className="truncate">
@@ -140,7 +139,7 @@ export function SiteHeader() {
       {/* Desktop Nav Links */}
       <nav
         aria-label="Primary navigation"
-        className="hidden md:block border-t border-white/15 bg-forest/70"
+        className="hidden md:block border-t border-white/20 bg-leaf"
       >
         <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 py-1.5 no-scrollbar">
           {navLinks.map((link) => {
@@ -149,10 +148,10 @@ export function SiteHeader() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`min-h-10 shrink-0 inline-flex items-center rounded-lg px-3.5 text-sm font-semibold transition-colors ${
+                className={`min-h-10 shrink-0 inline-flex items-center rounded-lg px-3.5 text-sm font-bold transition-colors ${
                   active
                     ? "bg-surface text-canopy"
-                    : "text-white hover:bg-white/15"
+                    : "text-white hover:bg-white/20"
                 }`}
               >
                 {link.label}

@@ -3,13 +3,16 @@
 import React, { useState } from "react";
 import { ReceiptText } from "lucide-react";
 import { CartItem } from "@/lib/types";
-import { backOutGst, formatINRPrecise } from "@/lib/config";
+import { formatINRPrecise } from "@/lib/config";
+import { calculateAgriLineTax } from "@/lib/gst";
 import { useApp } from "@/components/providers/AppProviders";
 
 interface MrpGstSummaryProps {
   items: CartItem[];
   state?: "TN" | "OTHER";
   onStateChange?: (state: "TN" | "OTHER") => void;
+  gstin?: string;
+  onGstinChange?: (gstin: string) => void;
   showGstinInput?: boolean;
 }
 
@@ -17,10 +20,12 @@ export function MrpGstSummary({
   items,
   state = "TN",
   onStateChange,
+  gstin: controlledGstin,
+  onGstinChange,
   showGstinInput = true,
 }: MrpGstSummaryProps) {
   const { lang } = useApp();
-  const [gstin, setGstin] = useState("");
+  const [localGstin, setLocalGstin] = useState("");
   const [localState, setLocalState] = useState<"TN" | "OTHER">(state);
 
   const activeState = onStateChange ? state : localState;
@@ -29,9 +34,18 @@ export function MrpGstSummary({
     onStateChange?.(s);
   };
 
+  const activeGstin = controlledGstin !== undefined ? controlledGstin : localGstin;
+  const setActiveGstin = (val: string) => {
+    const clean = val.toUpperCase();
+    setLocalGstin(clean);
+    onGstinChange?.(clean);
+  };
+
   let totalInclusive = 0;
   let totalTaxable = 0;
-  let totalGst = 0;
+  let totalCgst = 0;
+  let totalSgst = 0;
+  let totalIgst = 0;
 
   const slabTotals: Record<number, { taxable: number; gst: number }> = {
     0: { taxable: 0, gst: 0 },
@@ -40,16 +54,21 @@ export function MrpGstSummary({
   };
 
   items.forEach((item) => {
-    const lineTotal = item.pack.price * item.quantity;
-    const { taxableValue, gstAmount } = backOutGst(
-      lineTotal,
-      item.product.gstSlab
+    const lineTax = calculateAgriLineTax(
+      item.pack.price,
+      item.quantity,
+      item.product.gstSlab,
+      activeState === "TN" ? "TN" : "KA"
     );
-    totalInclusive += lineTotal;
-    totalTaxable += taxableValue;
-    totalGst += gstAmount;
-    slabTotals[item.product.gstSlab].taxable += taxableValue;
-    slabTotals[item.product.gstSlab].gst += gstAmount;
+    totalInclusive += lineTax.lineTotal;
+    totalTaxable += lineTax.taxableValue;
+    totalCgst += lineTax.cgst;
+    totalSgst += lineTax.sgst;
+    totalIgst += lineTax.igst;
+
+    const lineGst = lineTax.cgst + lineTax.sgst + lineTax.igst;
+    slabTotals[item.product.gstSlab].taxable += lineTax.taxableValue;
+    slabTotals[item.product.gstSlab].gst += lineGst;
   });
 
   return (
@@ -58,8 +77,8 @@ export function MrpGstSummary({
         <ReceiptText className="h-5 w-5 text-forest" aria-hidden="true" />
         <h3 className="text-lg font-bold text-ink">
           {lang === "en"
-            ? "MRP-Inclusive GST Breakdown"
-            : "GST வரி விவரம் (MRP-உட்பட)"}
+            ? "MRP-Inclusive GST 2.0 Breakdown"
+            : "GST 2.0 வரி விவரம் (MRP-உட்பட)"}
         </h3>
       </div>
 
@@ -102,13 +121,13 @@ export function MrpGstSummary({
             <div className="flex justify-between text-ink-soft">
               <span>CGST (Half of 0% / 5% / 18%)</span>
               <span className="font-semibold text-ink">
-                {formatINRPrecise(totalGst / 2)}
+                {formatINRPrecise(totalCgst)}
               </span>
             </div>
             <div className="flex justify-between text-ink-soft">
               <span>SGST (Half of 0% / 5% / 18%)</span>
               <span className="font-semibold text-ink">
-                {formatINRPrecise(totalGst / 2)}
+                {formatINRPrecise(totalSgst)}
               </span>
             </div>
           </>
@@ -116,7 +135,7 @@ export function MrpGstSummary({
           <div className="flex justify-between text-ink-soft">
             <span>IGST (0% / 5% / 18% backed out)</span>
             <span className="font-semibold text-ink">
-              {formatINRPrecise(totalGst)}
+              {formatINRPrecise(totalIgst)}
             </span>
           </div>
         )}
@@ -160,8 +179,8 @@ export function MrpGstSummary({
           <input
             id="b2b-gstin"
             type="text"
-            value={gstin}
-            onChange={(e) => setGstin(e.target.value.toUpperCase())}
+            value={activeGstin}
+            onChange={(e) => setActiveGstin(e.target.value)}
             placeholder="33ABCDE1234F1Z5"
             maxLength={15}
             className="min-h-12 w-full rounded-lg border border-line-strong bg-surface px-3 text-base font-medium uppercase text-ink placeholder:text-ink-muted"

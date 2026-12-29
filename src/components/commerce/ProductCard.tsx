@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { Product } from "@/lib/types";
 import { formatINR, SITE_CONFIG } from "@/lib/config";
+import { isProductCartEligible } from "@/lib/compliance";
 import { useApp } from "@/components/providers/AppProviders";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ComplianceGateCTA } from "@/components/commerce/ComplianceGateCTA";
@@ -18,6 +18,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const router = useRouter();
   const [selectedPackIdx, setSelectedPackIdx] = useState(0);
   const activePack = product.packs[selectedPackIdx] ?? product.packs[0];
+  const compliance = isProductCartEligible(product);
 
   const discountPct =
     activePack && activePack.mrp > activePack.price && activePack.mrp > 0
@@ -27,7 +28,6 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <article className="flex h-full flex-col justify-between rounded-xl border border-line bg-surface p-4 shadow-sm transition-shadow hover:shadow-md">
       <div>
-        {/* Product Visual Block */}
         <Link
           href={`/shop/${product.slug}`}
           className={`relative mb-3 flex h-36 w-full items-center justify-center rounded-lg border border-line ${product.imageTint}`}
@@ -40,12 +40,11 @@ export function ProductCard({ product }: ProductCardProps) {
               {discountPct}% OFF
             </span>
           )}
-          <span className="absolute bottom-2 right-2 rounded bg-surface/95 px-2 py-0.5 text-xs font-semibold text-ink-muted border border-line">
+          <span className="absolute bottom-2 right-2 rounded border border-line bg-surface/95 px-2 py-0.5 text-xs font-semibold text-ink-muted">
             {product.sku}
           </span>
         </Link>
 
-        {/* Status Badge */}
         <div className="mb-2 flex flex-wrap items-center gap-1.5">
           <StatusBadge
             variant={product.badge.variant}
@@ -53,7 +52,6 @@ export function ProductCard({ product }: ProductCardProps) {
           />
         </div>
 
-        {/* Bilingual Title */}
         <Link href={`/shop/${product.slug}`} className="group block">
           <h3 className="text-lg font-bold leading-snug text-ink group-hover:text-forest">
             {lang === "en" ? product.name.en : product.name.ta}
@@ -67,7 +65,19 @@ export function ProductCard({ product }: ProductCardProps) {
           {lang === "en" ? product.shortDesc.en : product.shortDesc.ta}
         </p>
 
-        {/* Pack-size Selector */}
+        {product.ecoTags.length > 0 && (
+          <div className="mt-2.5 flex flex-wrap gap-1">
+            {product.ecoTags.slice(0, 2).map((tag) => (
+              <span
+                key={tag}
+                className="rounded bg-subtle px-2 py-0.5 text-[11px] font-bold text-safe"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+
         {product.packs.length > 0 && (
           <div className="mt-3">
             <div className="flex flex-wrap gap-1.5">
@@ -90,7 +100,6 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
       </div>
 
-      {/* Price + Compliance-Gated CTA */}
       <div className="mt-4 border-t border-line pt-3">
         {activePack && activePack.price > 0 ? (
           <div className="mb-3 flex items-baseline gap-2">
@@ -121,7 +130,11 @@ export function ProductCard({ product }: ProductCardProps) {
         <ComplianceGateCTA
           sku={product.sku}
           productName={product.name.en}
-          checkoutMode={product.checkoutMode}
+          checkoutMode={
+            compliance.eligible || product.checkoutMode !== "CART"
+              ? product.checkoutMode
+              : "OFFLINE_RESTRICTED"
+          }
           requiresRegNumber={product.requiresRegNumber}
           regNumber={product.regNumber}
           whatsappPhone={SITE_CONFIG.whatsappPhone}

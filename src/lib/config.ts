@@ -1,8 +1,8 @@
 export const SITE_CONFIG = {
   brandName: "Sakthi Agri Clinic",
   brandNameTa: "சக்தி அக்ரி கிளினிக்",
-  whatsappPhone: "919842200000", // Replace with live Sakthi Agri Clinic WhatsApp number
-  missedCallPhone: "+91 98422 00000",
+  whatsappPhone: "919442253021",
+  missedCallPhone: "+91 94422 53021",
   supportEmail: "info@sakthiagriclinic.com",
   corporateOffice: {
     title: "Corporate Office — Coimbatore",

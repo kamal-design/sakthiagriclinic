@@ -1,6 +1,8 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { useLocale } from "next-intl";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { CartItem, Language, PackOption, Product } from "@/lib/types";
 
 interface AppContextValue {
@@ -22,10 +24,13 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 const CART_KEY = "sac_cart_v1";
-const LANG_KEY = "sac_lang_v1";
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Language>("en");
+  const activeLocale = useLocale();
+  const lang: Language = activeLocale === "ta" ? "ta" : "en";
+  const router = useRouter();
+  const pathname = usePathname();
+
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isOnline, setIsOnline] = useState<boolean>(true);
   const [lastToast, setLastToast] = useState<string | null>(null);
@@ -33,16 +38,12 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const savedLang = localStorage.getItem(LANG_KEY);
-      if (savedLang === "en" || savedLang === "ta") {
-        setLangState(savedLang);
-      }
       const savedCart = localStorage.getItem(CART_KEY);
       if (savedCart) {
         setCart(JSON.parse(savedCart));
       }
     } catch {
-      // Ignore storage errors in restricted modes
+      // Ignore storage errors
     }
     setHydrated(true);
 
@@ -67,12 +68,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   }, [cart, hydrated]);
 
   const setLang = (next: Language) => {
-    setLangState(next);
-    try {
-      localStorage.setItem(LANG_KEY, next);
-    } catch {
-      // ignore
-    }
+    router.replace(pathname, { locale: next });
   };
 
   const toggleLang = () => setLang(lang === "en" ? "ta" : "en");

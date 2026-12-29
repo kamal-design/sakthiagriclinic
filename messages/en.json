@@ -1,0 +1,35 @@
+{
+  "nav": {
+    "shop": "Shop",
+    "cropDoctor": "Crop Doctor",
+    "nursery": "Nursery",
+    "farmVisit": "Farm Visit",
+    "soilLab": "Soil Lab",
+    "esgDrip": "ESG & Drip",
+    "fieldResults": "Field Results",
+    "contact": "Contact",
+    "cart": "Cart",
+    "home": "Home",
+    "doctorShort": "Doctor",
+    "visitShort": "Visit",
+    "whatsapp": "WhatsApp",
+    "switchLang": "தமிழ்"
+  },
+  "header": {
+    "trustLine": "21+ Years • Karamadai, Coimbatore • Bio-First Agritech",
+    "missedCall": "Missed Call",
+    "offlineBanner": "You are offline. Viewed dosage tables & drafts stay saved on your phone."
+  },
+  "hero": {
+    "badge": "Bio-First Agritech • Karamadai, Coimbatore",
+    "title": "Living Soil Solutions Built for Tamil Nadu Farms",
+    "subtitle": "FCO-verified bio-inputs, transparent MRP-inclusive pricing, interactive dosage guides in Tamil, SAB Nursery saplings, and doorstep agronomist farm visits.",
+    "ctaShop": "Find Crop Solution",
+    "ctaVisit": "Book Farm Visit",
+    "ctaDoctor": "AI Crop Doctor"
+  },
+  "legal": {
+    "seller": "Sakthi Agri Clinic, Karamadai, Mettupalayam Road, Coimbatore - 641104, Tamil Nadu",
+    "ruleNote": "Compliant with Legal Metrology Rule 6(10), Consumer Protection (E-Commerce) Rules & GST 2.0 MRP-inclusive billing."
+  }
+}

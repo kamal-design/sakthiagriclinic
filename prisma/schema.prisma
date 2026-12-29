@@ -1,0 +1,153 @@
+// PostgreSQL schema for Sakthi Agri Clinic (Prisma ORM)
+// Enforces regulatory compliance, GST 2.0 slabs, SKU shipping routing, and idempotent UPI checkout.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CheckoutMode {
+  CART
+  NURSERY_PREBOOK
+  RFQ_ONLY
+  OFFLINE_RESTRICTED
+}
+
+enum RegType {
+  FCO_SCH_VI
+  FCO_BIOFERT
+  CIBRC
+  SEEDS_ACT
+  NONE
+}
+
+enum ShippingClass {
+  PARCEL
+  COOL_DG_SURFACE
+  LORRY_PARCEL
+  NURSERY_PICKUP
+}
+
+enum PaymentStatus {
+  CREATED
+  CAPTURED
+  FAILED
+  COD_PENDING
+  REFUNDED
+}
+
+model Product {
+  id                String           @id @default(cuid())
+  sku               String           @unique
+  slug              String           @unique
+  nameEn            String           @map("name_en")
+  nameTa            String           @map("name_ta")
+  category          String
+  checkoutMode      CheckoutMode     @map("checkout_mode")
+  mrpPaise          Int              @map("mrp_paise")
+  sellingPricePaise Int              @map("selling_price_paise")
+  hsnCode           String           @map("hsn_code")
+  gstRate           Int              @map("gst_rate") // 0, 5, or 18
+  batchNo           String           @map("batch_no")
+  expiryDate        String           @map("expiry_date")
+  regType           RegType          @map("reg_type")
+  regNumber         String?          @map("reg_number")
+  qrVerifyUrl       String           @map("qr_verify_url")
+  shippingClass     ShippingClass    @map("shipping_class")
+  ecoTags           String[]         @map("eco_tags")
+  dosageSchedules   DosageSchedule[]
+  orderItems        OrderItem[]
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+
+  @@map("products")
+}
+
+model DosageSchedule {
+  id                 String  @id @default(cuid())
+  productId          String  @map("product_id")
+  product            Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cropEn             String  @map("crop_en")
+  cropTa             String  @map("crop_ta")
+  targetIssue        String  @map("target_issue")
+  dosePerLiter       String  @map("dose_per_liter")
+  dosePerAcre        String  @map("dose_per_acre")
+  waterLitersPerAcre Int     @map("water_liters_per_acre")
+  applicationMethod  String  @map("application_method")
+  waitingPeriodDays  Int     @default(0) @map("waiting_period_days")
+
+  @@map("dosage_schedules")
+}
+
+model NurseryInventory {
+  id                 String  @id @default(cuid())
+  cropName           String  @map("crop_name")
+  variety            String
+  seasonWindow       String  @map("season_window") // e.g., May-Jun, Jul-Dec
+  plantsPerHa        Int     @map("plants_per_ha")
+  sourcingOrigin     String  @map("sourcing_origin")
+  availableQty       Int     @map("available_qty")
+  advancePct         Int     @default(25) @map("advance_pct")
+  isForestRestricted Boolean @default(false) @map("is_forest_restricted")
+
+  @@map("nursery_inventory")
+}
+
+model FarmVisit {
+  id                  String   @id @default(cuid())
+  requestId           String   @unique @map("request_id")
+  fullName            String   @map("full_name")
+  whatsappNumber      String   @map("whatsapp_number")
+  email               String?
+  pincode             String
+  district            String
+  gpsLat              Float?   @map("gps_lat")
+  gpsLng              Float?   @map("gps_lng")
+  totalArea           Float    @map("total_area")
+  areaUnit            String   @map("area_unit")
+  cropAllocationsJson Json     @map("crop_allocations_json")
+  preferredDate       String   @map("preferred_date")
+  status              String   @default("REQUESTED")
+  whatsappOptIn       Boolean  @default(false) @map("whatsapp_opt_in")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  @@map("farm_visits")
+}
+
+model Order {
+  id                String        @id @default(cuid())
+  idempotencyKey    String        @unique @map("idempotency_key")
+  razorpayOrderId   String?       @unique @map("razorpay_order_id")
+  razorpayPaymentId String?       @unique @map("razorpay_payment_id")
+  paymentStatus     PaymentStatus @default(CREATED) @map("payment_status")
+  buyerName         String        @map("buyer_name")
+  buyerWhatsapp     String        @map("buyer_whatsapp")
+  buyerGstin        String?       @map("buyer_gstin")
+  deliveryState     String        @default("TN") @map("delivery_state")
+  whatsappOptIn     Boolean       @default(false) @map("whatsapp_opt_in")
+  items             OrderItem[]
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id               String  @id @default(cuid())
+  orderId          String  @map("order_id")
+  order            Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId        String  @map("product_id")
+  product          Product @relation(fields: [productId], references: [id])
+  quantity         Int
+  lineHsn          String  @map("line_hsn")
+  lineTaxablePaise Int     @map("line_taxable_paise")
+  cgstPaise        Int     @map("cgst_paise")
+  sgstPaise        Int     @map("sgst_paise")
+  igstPaise        Int     @map("igst_paise")
+
+  @@map("order_items")
+}

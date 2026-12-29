@@ -6,13 +6,20 @@ export type CheckoutMode =
   | "RFQ_ONLY"
   | "OFFLINE_RESTRICTED";
 
+export type RegType =
+  | "FCO_SCH_VI"
+  | "FCO_BIOFERT"
+  | "CIBRC"
+  | "SEEDS_ACT"
+  | "NONE";
+
 export type StatusVariant = "safe" | "warn" | "danger" | "info";
 
 export type ShippingClass =
   | "PARCEL"
-  | "COOL_SURFACE"
-  | "TN_LORRY_PARCEL"
-  | "KARAMADAI_PICKUP";
+  | "COOL_DG_SURFACE"
+  | "LORRY_PARCEL"
+  | "NURSERY_PICKUP";
 
 export type GstSlab = 0 | 5 | 18;
 
@@ -37,6 +44,7 @@ export interface DosageRow {
   dosePerAcre: string;
   waterLitersPerAcre: number;
   methodAndWait: BilingualText;
+  waitingPeriodDays: number;
 }
 
 export interface Product {
@@ -45,7 +53,13 @@ export interface Product {
   sku: string;
   name: BilingualText;
   shortDesc: BilingualText;
-  category: "Bio-Inputs" | "Crop Care Kits" | "Nursery" | "Lab Kits" | "Soil Conditioners";
+  category:
+    | "Bio-Inputs"
+    | "Crop Care Kits"
+    | "Nursery"
+    | "Lab Kits"
+    | "Soil Conditioners"
+    | "Agri Machines";
   bioFirst: boolean;
   crops: string[];
   problems: string[];
@@ -55,8 +69,13 @@ export interface Product {
   };
   checkoutMode: CheckoutMode;
   requiresRegNumber: boolean;
+  regType: RegType;
   regNumber?: string | null;
   regAuthority?: string;
+  qrVerifyUrl: string;
+  ecoTags: string[];
+  manufacturerAndPacker: string;
+  countryOfOrigin: string;
   hsnCode: string;
   gstSlab: GstSlab;
   shippingClass: ShippingClass;
@@ -84,10 +103,14 @@ export interface NurseryVariety {
   name: BilingualText;
   spacingFt: string;
   plantsPerAcre: number;
+  plantsPerHa: number;
+  co2KgPerTreePerYear: number;
   plantingWindow: BilingualText;
   sourceOrigin: string;
   checkoutMode: CheckoutMode;
   pricePerSapling?: number;
+  availableQty: number;
+  advancePct: number;
   badgeVariant: StatusVariant;
   badgeLabel: BilingualText;
   emoji: string;

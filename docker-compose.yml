@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sakthiagriclinic-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sakthi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sakthi_local_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-sakthiagriclinic}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - sakthi_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sakthi} -d ${POSTGRES_DB:-sakthiagriclinic}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  sakthi_pgdata:

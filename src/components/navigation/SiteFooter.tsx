@@ -37,6 +37,7 @@ export function SiteFooter() {
           <ul className="space-y-2.5 text-sm font-medium">
             {[
               { href: "/", en: "Home", ta: "முகப்பு" },
+              { href: "/about", en: "About Us & Team", ta: "எங்களை பற்றி" },
               { href: "/shop", en: "Bio-First Input Store", ta: "உயிர் இடுபொருள் கடை" },
               { href: "/crop-doctor", en: "AI Crop Doctor", ta: "AI பயிர் மருத்துவர்" },
               { href: "/nursery", en: "SAB Nursery Calculator", ta: "SAB நாற்றங்கால் கணக்கிடு" },

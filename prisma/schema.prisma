@@ -1,5 +1,5 @@
 // PostgreSQL schema for Sakthi Agri Clinic (Prisma ORM)
-// Enforces regulatory compliance, GST 2.0 slabs, SKU shipping routing, and idempotent UPI checkout.
+// Clean, Split, and Seed architecture: enforces regulatory compliance, GST 2.0, shipping routing, and bilingual legacy migration.
 
 generator client {
   provider = "prisma-client-js"
@@ -85,16 +85,91 @@ model DosageSchedule {
 
 model NurseryInventory {
   id                 String  @id @default(cuid())
-  cropName           String  @map("crop_name")
-  variety            String
-  seasonWindow       String  @map("season_window") // e.g., May-Jun, Jul-Dec
+  slug               String  @unique
+  cropEn             String  @map("crop_en")
+  cropTa             String  @map("crop_ta")
+  varieties          String
+  seasonWindow       String  @map("season_window")
   plantsPerHa        Int     @map("plants_per_ha")
+  yieldRef           String  @map("yield_ref")
+  annualCapacity     Int     @map("annual_capacity")
   sourcingOrigin     String  @map("sourcing_origin")
   availableQty       Int     @map("available_qty")
   advancePct         Int     @default(25) @map("advance_pct")
   isForestRestricted Boolean @default(false) @map("is_forest_restricted")
 
   @@map("nursery_inventory")
+}
+
+model Service {
+  id        String  @id @default(cuid())
+  slug      String  @unique
+  category  String
+  isEsg     Boolean @default(false) @map("is_esg")
+  titleEn   String  @map("title_en")
+  titleTa   String  @map("title_ta")
+  summaryEn String  @map("summary_en")
+  summaryTa String  @map("summary_ta")
+  ctaType   String  @map("cta_type")
+
+  @@map("services")
+}
+
+model TeamMember {
+  id        String @id @default(cuid())
+  slug      String @unique
+  name      String
+  roleEn    String @map("role_en")
+  roleTa    String @map("role_ta")
+  bioEn     String @map("bio_en")
+  bioTa     String @map("bio_ta")
+  sortOrder Int    @default(0) @map("sort_order")
+
+  @@map("team_members")
+}
+
+model Client {
+  id              String  @id @default(cuid())
+  slug            String  @unique
+  name            String
+  region          String
+  isInternational Boolean @default(false) @map("is_international")
+
+  @@map("clients")
+}
+
+model Technology {
+  id        String @id @default(cuid())
+  slug      String @unique
+  code      String
+  titleEn   String @map("title_en")
+  titleTa   String @map("title_ta")
+  cropTag   String @map("crop_tag")
+  domainTag String @map("domain_tag")
+  summaryEn String @map("summary_en")
+  summaryTa String @map("summary_ta")
+
+  @@map("technologies")
+}
+
+model CaseStudy {
+  id              String  @id @default(cuid())
+  slug            String  @unique
+  titleEn         String  @map("title_en")
+  titleTa         String  @map("title_ta")
+  cropOrRegion    String  @map("crop_or_region")
+  isInternational Boolean @default(false) @map("is_international")
+  status          String  @default("COMPLETED")
+  metricHeadline  String  @map("metric_headline")
+  problemEn       String  @map("problem_en")
+  problemTa       String  @map("problem_ta")
+  methodologyEn   String  @map("methodology_en")
+  methodologyTa   String  @map("methodology_ta")
+  resultEn        String  @map("result_en")
+  resultTa        String  @map("result_ta")
+  pdfUrl          String? @map("pdf_url")
+
+  @@map("case_studies")
 }
 
 model FarmVisit {

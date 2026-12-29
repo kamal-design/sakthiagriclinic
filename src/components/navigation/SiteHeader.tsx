@@ -31,6 +31,7 @@ export function SiteHeader() {
     { href: "/advisory-services", label: lang === "en" ? "Soil Lab" : "மண் ஆய்வகம்" },
     { href: "/sustainability", label: lang === "en" ? "ESG & Drip" : "நீர் சேமிப்பு" },
     { href: "/case-studies", label: lang === "en" ? "Field Results" : "கள முடிவுகள்" },
+    { href: "/about", label: lang === "en" ? "About" : "எங்களை பற்றி" },
     { href: "/contact", label: lang === "en" ? "Contact" : "தொடர்பு" },
   ];
 

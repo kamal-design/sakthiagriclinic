@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "run_command",
+        "command": "bash -c 'if echo \"$AGY_TOOL_ARGS\" | grep -q \"git commit\"; then if npx --no-install playwright --version >/dev/null 2>&1; then SHA=$(git rev-parse --short HEAD) && BASE_REF=HEAD~1 bash .agents/skills/verified-delivery/scripts/capture-before-after.sh \"$SHA\"; fi; fi'"
+      }
+    ]
+  }
+}

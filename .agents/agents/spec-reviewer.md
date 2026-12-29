@@ -7,7 +7,7 @@ tools:
   - send_message
 subagent: true
 mainAgent: false
-model: flash
+model: pro
 commandExecutionPolicy: sandbox
 ---
 # Role

@@ -14,6 +14,7 @@ import {
 import { useApp } from "@/components/providers/AppProviders";
 import { SITE_CONFIG } from "@/lib/config";
 import { VoiceSearchBar } from "@/components/navigation/VoiceSearchBar";
+import { Tooltip } from "@/components/ui/Tooltip";
 
 export function SiteHeader() {
   const { lang, toggleLang, cartCount, isOnline, lastToast, dismissToast } =
@@ -100,36 +101,49 @@ export function SiteHeader() {
 
         {/* Actions */}
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={toggleLang}
-            className="inline-flex min-h-12 items-center gap-1.5 rounded-lg border border-white/30 bg-forest px-3 text-sm font-bold text-white hover:bg-forest-hover"
-            aria-label="Switch language between English and Tamil"
+          <Tooltip
+            label={lang === "en" ? "Switch to Tamil (தமிழ்)" : "Switch to English"}
           >
-            <Languages className="h-4 w-4 shrink-0" />
-            <span>{lang === "en" ? "தமிழ்" : "ENG"}</span>
-          </button>
+            <button
+              type="button"
+              onClick={toggleLang}
+              data-testid="lang-toggle-btn"
+              className="pressable inline-flex min-h-12 items-center gap-1.5 rounded-lg border border-white/30 bg-forest px-3 text-sm font-bold text-white hover:bg-forest-hover"
+              aria-label="Switch language between English and Tamil"
+            >
+              <Languages className="h-4 w-4 shrink-0" />
+              <span>{lang === "en" ? "தமிழ்" : "ENG"}</span>
+            </button>
+          </Tooltip>
 
-          <Link
-            href="/checkout"
-            className="relative inline-flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-lg bg-surface px-3 text-sm font-bold text-ink hover:bg-subtle"
-            aria-label="View Cart and Checkout"
+          <Tooltip
+            align="right"
+            label={lang === "en" ? "View Cart & GST 2.0" : "கூடை & GST விவரம்"}
           >
-            <ShoppingCart className="h-5 w-5 text-forest" />
-            <span className="hidden sm:inline">
-              {lang === "en" ? "Cart" : "கூடை"}
-            </span>
-            {cartCount > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-terracotta px-1.5 text-xs font-bold text-white">
-                {cartCount}
+            <Link
+              href="/checkout"
+              data-testid="cart-link"
+              className="pressable relative inline-flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-lg bg-surface px-3 text-sm font-bold text-ink hover:bg-subtle"
+              aria-label="View Cart and Checkout"
+            >
+              <ShoppingCart className="h-5 w-5 text-forest" />
+              <span className="hidden sm:inline">
+                {lang === "en" ? "Cart" : "கூடை"}
               </span>
-            )}
-          </Link>
+              {cartCount > 0 && (
+                <span className="absolute -right-1.5 -top-1.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-terracotta px-1.5 text-xs font-bold text-white">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
+          </Tooltip>
 
           <button
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
-            className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-lg border border-white/30 text-white hover:bg-forest md:hidden"
+            data-testid="mobile-menu-btn"
+            aria-expanded={menuOpen}
+            className="pressable inline-flex min-h-12 min-w-12 items-center justify-center rounded-lg border border-white/30 text-white hover:bg-forest md:hidden"
             aria-label="Toggle menu"
           >
             {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -162,43 +176,46 @@ export function SiteHeader() {
         </div>
       </nav>
 
-      {/* Mobile Drawer */}
-      {menuOpen && (
-        <div className="border-t border-white/20 bg-canopy px-4 pb-4 pt-3 md:hidden">
-          <div className="mb-3">
-            <VoiceSearchBar
-              value={search}
-              onChange={setSearch}
-              onSubmit={(q) => {
-                setMenuOpen(false);
-                router.push(`/shop?q=${encodeURIComponent(q.trim())}`);
-              }}
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMenuOpen(false)}
-                className="flex min-h-12 items-center rounded-lg border border-white/20 bg-forest px-3 text-sm font-bold text-white"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
+      {/* Mobile Drawer (kept mounted for smooth scale(0.95) + visibility transition) */}
+      <div
+        data-open={menuOpen ? "true" : "false"}
+        aria-hidden={!menuOpen}
+        className="popover-surface absolute left-0 right-0 top-full border-t border-white/20 bg-canopy px-4 pb-4 pt-3 shadow-xl md:hidden"
+      >
+        <div className="mb-3">
+          <VoiceSearchBar
+            value={search}
+            onChange={setSearch}
+            onSubmit={(q) => {
+              setMenuOpen(false);
+              router.push(`/shop?q=${encodeURIComponent(q.trim())}`);
+            }}
+          />
         </div>
-      )}
+        <div className="grid grid-cols-2 gap-2">
+          {navLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              tabIndex={menuOpen ? 0 : -1}
+              onClick={() => setMenuOpen(false)}
+              className="pressable flex min-h-12 items-center rounded-lg border border-white/20 bg-forest px-3 text-sm font-bold text-white"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
+      </div>
 
       {/* Toast Notification */}
       {lastToast && (
-        <div className="fixed bottom-20 left-4 right-4 z-50 mx-auto max-w-md rounded-xl border-2 border-safe bg-canopy px-4 py-3 text-sm font-bold text-white shadow-lg md:bottom-6 md:right-6 md:left-auto">
+        <div className="toast-surface fixed bottom-20 left-4 right-4 z-50 mx-auto max-w-md rounded-xl border-2 border-safe bg-canopy px-4 py-3 text-sm font-bold text-white shadow-lg md:bottom-6 md:right-6 md:left-auto">
           <div className="flex items-center justify-between gap-3">
             <span>{lastToast}</span>
             <button
               type="button"
               onClick={dismissToast}
-              className="rounded p-1 hover:bg-white/15"
+              className="hit-area-44 pressable rounded p-1 hover:bg-white/15"
               aria-label="Close notification"
             >
               <X className="h-4 w-4" />

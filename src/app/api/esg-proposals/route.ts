@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { EsgProposalSchema } from "@/lib/compliance";
+import { prisma } from "@/lib/prisma";
 
 export async function POST(req: Request) {
   try {
@@ -16,9 +17,29 @@ export async function POST(req: Request) {
       1000 + Math.random() * 9000
     )}`;
 
+    let persisted = false;
+    try {
+      await prisma.esgProposal.create({
+        data: {
+          proposalId,
+          organizationName: parsed.data.organizationName,
+          contactName: parsed.data.contactName,
+          whatsappOrPhone: parsed.data.whatsappOrPhone,
+          email: parsed.data.email,
+          serviceFocus: parsed.data.serviceFocus,
+          siteDistrict: parsed.data.siteDistrict,
+          estimatedScale: parsed.data.estimatedScale,
+        },
+      });
+      persisted = true;
+    } catch {
+      persisted = false;
+    }
+
     return NextResponse.json({
       proposalId,
       status: "RECEIVED",
+      persisted,
       serviceFocus: parsed.data.serviceFocus,
     });
   } catch {

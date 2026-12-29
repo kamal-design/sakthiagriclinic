@@ -43,7 +43,7 @@ export function ActionButton({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-lg px-5 py-3 text-base font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-turmeric disabled:cursor-not-allowed disabled:opacity-60 ${VARIANT_CLASSES[variant]} ${
+      className={`pressable inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-lg px-5 py-3 text-base font-semibold focus-visible:outline-3 focus-visible:outline-turmeric disabled:cursor-not-allowed disabled:opacity-60 ${VARIANT_CLASSES[variant]} ${
         fullWidth ? "w-full" : ""
       } ${className}`}
       {...rest}

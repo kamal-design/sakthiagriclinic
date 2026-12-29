@@ -47,9 +47,10 @@ export function CropProblemGrid({
           <button
             role="tab"
             aria-selected={tab === "crop"}
+            data-testid="crop-tab-btn"
             type="button"
             onClick={() => setTab("crop")}
-            className={`min-h-11 rounded-lg px-4 text-sm font-bold transition-colors ${
+            className={`pressable min-h-11 rounded-lg px-4 text-sm font-bold ${
               tab === "crop"
                 ? "bg-canopy text-white"
                 : "text-ink hover:bg-surface"
@@ -60,9 +61,10 @@ export function CropProblemGrid({
           <button
             role="tab"
             aria-selected={tab === "problem"}
+            data-testid="problem-tab-btn"
             type="button"
             onClick={() => setTab("problem")}
-            className={`min-h-11 rounded-lg px-4 text-sm font-bold transition-colors ${
+            className={`pressable min-h-11 rounded-lg px-4 text-sm font-bold ${
               tab === "problem"
                 ? "bg-canopy text-white"
                 : "text-ink hover:bg-surface"
@@ -82,14 +84,14 @@ export function CropProblemGrid({
               key={tile.id}
               type="button"
               onClick={() => handleTileClick(tile.filterKey)}
-              className={`flex min-h-32 flex-col items-center justify-center rounded-xl border-2 p-3 text-center transition-colors ${
+              className={`hover-lift-child pressable flex min-h-32 flex-col items-center justify-center rounded-xl border-2 p-3 text-center ${
                 isSelected
                   ? "border-forest bg-mint-tint shadow-sm"
                   : "border-line bg-surface hover:border-forest hover:bg-mint-tint/50"
               }`}
             >
               <span
-                className={`mb-2 flex h-12 w-12 items-center justify-center rounded-full border border-line text-2xl ${tile.tint}`}
+                className={`hover-target mb-2 flex h-12 w-12 items-center justify-center rounded-full border border-line text-2xl ${tile.tint}`}
                 aria-hidden="true"
               >
                 {tile.emoji}

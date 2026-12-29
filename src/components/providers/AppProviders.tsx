@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { useLocale } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { CartItem, Language, PackOption, Product } from "@/lib/types";
+import { TooltipGroup } from "@/components/ui/Tooltip";
 
 interface AppContextValue {
   lang: Language;
@@ -145,7 +146,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         dismissToast: () => setLastToast(null),
       }}
     >
-      {children}
+      <TooltipGroup>{children}</TooltipGroup>
     </AppContext.Provider>
   );
 }

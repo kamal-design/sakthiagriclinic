@@ -40,6 +40,12 @@
   --font-sans: var(--font-inter), var(--font-noto-tamil), "Inter", "Noto Sans Tamil", system-ui, sans-serif;
 }
 
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
 @layer base {
   html {
     background-color: var(--color-canvas);
@@ -66,6 +72,131 @@
 /* Smooth brand gradient matching Sakthi Agri Clinic green footer/header */
 .bg-brand-gradient {
   background: linear-gradient(125deg, #185A20 0%, #276B28 55%, #377831 100%);
+}
+
+/* Tactile button/control press feedback (GPU transform + explicit properties) */
+.pressable {
+  will-change: transform;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out);
+}
+.pressable:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Child-only hover scale gated to fine pointers to prevent touch flicker */
+.hover-lift-child .hover-target {
+  will-change: transform;
+  transition: transform 200ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift-child:hover .hover-target {
+    transform: scale(1.06);
+  }
+}
+
+/* Popover / mobile drawer anchored at trigger with scale(0.95) + <20px blur */
+.popover-surface {
+  transform-origin: var(--transform-origin, top right);
+  will-change: transform, opacity;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out),
+    filter 200ms var(--ease-out),
+    visibility 200ms var(--ease-out);
+}
+.popover-surface[data-open="false"] {
+  opacity: 0;
+  transform: scale(0.95);
+  filter: blur(4px);
+  visibility: hidden;
+  pointer-events: none;
+}
+.popover-surface[data-open="true"] {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Fast toast slide + blur crossfade mask */
+.toast-surface {
+  will-change: transform, opacity;
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out),
+    filter 220ms var(--ease-out);
+}
+@starting-style {
+  .toast-surface {
+    opacity: 0;
+    transform: translateY(100%);
+    filter: blur(3px);
+  }
+}
+
+/* Sequential tooltip: scales from trigger; neighbor tooltips skip delay & motion */
+.tooltip-surface {
+  transform-origin: var(--transform-origin, top center);
+  will-change: transform, opacity;
+  transition:
+    opacity 125ms var(--ease-out),
+    transform 125ms var(--ease-out),
+    visibility 125ms var(--ease-out);
+}
+.tooltip-surface[data-open="false"] {
+  opacity: 0;
+  transform: scale(0.97);
+  visibility: hidden;
+  pointer-events: none;
+}
+.tooltip-surface[data-open="true"] {
+  opacity: 1;
+  transform: scale(1);
+  visibility: visible;
+}
+.tooltip-surface[data-instant="true"] {
+  transition-duration: 0ms;
+}
+
+/* 44px minimum touch hit-area pseudo-element for compact icon buttons */
+.hit-area-44 {
+  position: relative;
+}
+.hit-area-44::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Reduced motion: keep gentle opacity transitions, drop movement/scale transforms */
+@media (prefers-reduced-motion: reduce) {
+  .pressable,
+  .hover-lift-child .hover-target,
+  .popover-surface,
+  .toast-surface,
+  .tooltip-surface {
+    transition-property: opacity, background-color, border-color, visibility;
+    transition-duration: 150ms;
+  }
+  .pressable:active:not(:disabled),
+  .hover-lift-child:hover .hover-target,
+  .popover-surface[data-open="false"],
+  .tooltip-surface[data-open="false"],
+  .toast-surface {
+    transform: none;
+    filter: none;
+  }
 }
 
 /* Smooth horizontal scroll without ugly bars while keeping keyboard/arrow UX */

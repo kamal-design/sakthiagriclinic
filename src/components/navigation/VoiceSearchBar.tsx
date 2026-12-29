@@ -117,7 +117,7 @@ export function VoiceSearchBar({
           <button
             type="button"
             onClick={() => onChange("")}
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink-soft hover:bg-subtle"
+            className="hit-area-44 pressable flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink-soft hover:bg-subtle"
             aria-label="Clear search"
           >
             <X className="h-5 w-5" />
@@ -126,7 +126,7 @@ export function VoiceSearchBar({
         <button
           type="button"
           onClick={handleVoiceClick}
-          className={`flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 font-semibold transition-colors ${
+          className={`pressable flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 font-semibold ${
             listening
               ? "bg-terracotta text-white animate-pulse"
               : "bg-mint-tint text-safe hover:bg-forest hover:text-white"
@@ -166,7 +166,7 @@ export function VoiceSearchBar({
                 onChange(item.query);
                 onSubmit?.(item.query);
               }}
-              className="min-h-10 rounded-full border border-line bg-subtle px-3.5 py-1.5 text-sm font-semibold text-ink hover:border-forest hover:bg-mint-tint"
+              className="pressable min-h-10 rounded-full border border-line bg-subtle px-3.5 py-1.5 text-sm font-semibold text-ink hover:border-forest hover:bg-mint-tint"
             >
               {lang === "en" ? item.en : item.ta}
             </button>

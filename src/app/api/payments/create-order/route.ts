@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { CreateOrderSchema, isProductCartEligible } from "@/lib/compliance";
 import { calculateAgriLineTax } from "@/lib/gst";
 import { PRODUCTS } from "@/lib/data";
+import { prisma } from "@/lib/prisma";
 
 export async function POST(req: Request) {
   try {
@@ -14,8 +15,16 @@ export async function POST(req: Request) {
       );
     }
 
-    const { items, deliveryStateCode, paymentMode, idempotencyKey, whatsappOptIn } =
-      parsed.data;
+    const {
+      items,
+      deliveryStateCode,
+      paymentMode,
+      idempotencyKey,
+      whatsappOptIn,
+      buyerName,
+      buyerWhatsapp,
+      buyerGstin,
+    } = parsed.data;
 
     let totalPayableRupees = 0;
     const taxLines = [];
@@ -58,20 +67,72 @@ export async function POST(req: Request) {
       taxLines.push({
         sku: product.sku,
         hsnCode: product.hsnCode,
+        quantity: item.quantity,
         shippingClass: product.shippingClass,
         ...lineTax,
       });
     }
 
-    const orderId = `SAC-${Math.floor(100000 + Math.random() * 900000)}`;
     const razorpayOrderId =
       paymentMode === "UPI" ? `order_sac_${idempotencyKey.slice(0, 12)}` : null;
+    const paymentStatus = paymentMode === "COD" ? "COD_PENDING" : "CREATED";
+
+    let orderId = `SAC-${Math.floor(100000 + Math.random() * 900000)}`;
+    let persisted = false;
+
+    try {
+      const existing = await prisma.order.findUnique({
+        where: { idempotencyKey },
+      });
+      if (existing) {
+        orderId = existing.id;
+        persisted = true;
+      } else {
+        const dbProducts = await prisma.product.findMany({
+          where: { sku: { in: taxLines.map((l) => l.sku) } },
+          select: { id: true, sku: true },
+        });
+        const skuToDbId = new Map(dbProducts.map((p) => [p.sku, p.id]));
+
+        if (taxLines.every((l) => skuToDbId.has(l.sku))) {
+          const created = await prisma.order.create({
+            data: {
+              id: orderId,
+              idempotencyKey,
+              razorpayOrderId,
+              paymentStatus,
+              buyerName,
+              buyerWhatsapp,
+              buyerGstin: buyerGstin || null,
+              deliveryState: deliveryStateCode,
+              whatsappOptIn,
+              items: {
+                create: taxLines.map((l) => ({
+                  productId: skuToDbId.get(l.sku)!,
+                  quantity: l.quantity,
+                  lineHsn: l.hsnCode,
+                  lineTaxablePaise: Math.round(l.taxableValue * 100),
+                  cgstPaise: Math.round(l.cgst * 100),
+                  sgstPaise: Math.round(l.sgst * 100),
+                  igstPaise: Math.round(l.igst * 100),
+                })),
+              },
+            },
+          });
+          orderId = created.id;
+          persisted = true;
+        }
+      }
+    } catch {
+      persisted = false;
+    }
 
     return NextResponse.json({
       orderId,
       razorpayOrderId,
       idempotencyKey,
-      paymentStatus: paymentMode === "COD" ? "COD_PENDING" : "CREATED",
+      paymentStatus,
+      persisted,
       amountPaise: Math.round(totalPayableRupees * 100),
       totalPayableRupees: +totalPayableRupees.toFixed(2),
       whatsappUtilityTemplateEligible: whatsappOptIn,

@@ -26,13 +26,20 @@ export function ProductCard({ product }: ProductCardProps) {
       : 0;
 
   return (
-    <article className="flex h-full flex-col justify-between rounded-xl border border-line bg-surface p-4 shadow-sm transition-shadow hover:shadow-md">
+    <article
+      data-testid={`product-card-${product.sku}`}
+      className="hover-lift-child flex h-full flex-col justify-between rounded-xl border border-line bg-surface p-4 shadow-sm"
+    >
       <div>
         <Link
           href={`/shop/${product.slug}`}
           className={`relative mb-3 flex h-36 w-full items-center justify-center rounded-lg border border-line ${product.imageTint}`}
         >
-          <span className="text-6xl" role="img" aria-label={product.name.en}>
+          <span
+            className="hover-target text-6xl"
+            role="img"
+            aria-label={product.name.en}
+          >
             {product.emojiIcon}
           </span>
           {discountPct > 0 && (
@@ -86,7 +93,7 @@ export function ProductCard({ product }: ProductCardProps) {
                   key={pack.id}
                   type="button"
                   onClick={() => setSelectedPackIdx(idx)}
-                  className={`min-h-10 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors ${
+                  className={`pressable min-h-10 rounded-lg border px-3 py-1.5 text-xs font-bold ${
                     idx === selectedPackIdx
                       ? "border-forest bg-mint-tint text-forest"
                       : "border-line bg-subtle text-ink-soft hover:border-line-strong"

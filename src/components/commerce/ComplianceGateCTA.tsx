@@ -49,7 +49,8 @@ export function ComplianceGateCTA({
           href={waUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-whatsapp px-4 font-semibold text-white hover:bg-whatsapp-hover"
+          data-testid="whatsapp-order-link"
+          className="pressable mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-whatsapp px-4 font-semibold text-white hover:bg-whatsapp-hover"
         >
           <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
           <span>
@@ -67,7 +68,8 @@ export function ComplianceGateCTA({
       <button
         type="button"
         onClick={onOpenBooking}
-        className="flex min-h-12 w-full items-center justify-center rounded-lg bg-terracotta px-4 font-semibold text-white hover:bg-terracotta-hover"
+        data-testid="nursery-prebook-btn"
+        className="pressable flex min-h-12 w-full items-center justify-center rounded-lg bg-terracotta px-4 font-semibold text-white hover:bg-terracotta-hover"
       >
         {lang === "en"
           ? "Pre-Book Seasonal Saplings"
@@ -82,7 +84,8 @@ export function ComplianceGateCTA({
         href={waUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-canopy px-4 font-semibold text-white hover:bg-forest"
+        data-testid="rfq-whatsapp-link"
+        className="pressable flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-canopy px-4 font-semibold text-white hover:bg-forest"
       >
         <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
         <span>
@@ -99,7 +102,8 @@ export function ComplianceGateCTA({
       <button
         type="button"
         onClick={onAddToCart}
-        className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-forest px-4 font-semibold text-white hover:bg-forest-hover"
+        data-testid="add-to-cart-btn"
+        className="pressable flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-forest px-4 font-semibold text-white hover:bg-forest-hover"
       >
         <ShoppingCart className="h-5 w-5 shrink-0" aria-hidden="true" />
         <span>{lang === "en" ? "Add to Cart" : "கூடையில் சேர்"}</span>
@@ -108,7 +112,8 @@ export function ComplianceGateCTA({
         href={waUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex min-h-12 items-center justify-center gap-1.5 rounded-lg bg-whatsapp px-4 font-semibold text-white hover:bg-whatsapp-hover"
+        data-testid="whatsapp-order-link"
+        className="pressable flex min-h-12 items-center justify-center gap-1.5 rounded-lg bg-whatsapp px-4 font-semibold text-white hover:bg-whatsapp-hover"
       >
         <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
         <span>{lang === "en" ? "WhatsApp" : "வாட்ஸ்அப்"}</span>

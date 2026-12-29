@@ -1,4 +1,4 @@
-import { test } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import path from 'path';
 
 const variant = process.env.SHOT_VARIANT || 'new'; // 'old' | 'new'
@@ -14,22 +14,30 @@ test('capture end-to-end user flow states', async ({ page }) => {
   await page.waitForLoadState('networkidle');
   await page.screenshot({ path: path.join(outDir, '01-initial-view.png'), fullPage: true });
 
-  // Step 2: Primary User Flow Action (match data-testid from spec-planner)
-  const trigger = page.getByTestId('primary-action-btn');
-  if (await trigger.isVisible().catch(() => false)) {
-    await trigger.click();
+  // Step 2: Bilingual Switch to Tamil (/ta)
+  const langToggle = page.getByTestId('lang-toggle-btn');
+  if (await langToggle.isVisible().catch(() => false)) {
+    await langToggle.click();
     await page.waitForLoadState('networkidle');
-    await page.screenshot({ path: path.join(outDir, '02-after-interaction.png'), fullPage: true });
+    await page.screenshot({ path: path.join(outDir, '02-tamil-locale.png'), fullPage: true });
+    await page.getByTestId('lang-toggle-btn').click();
+    await page.waitForLoadState('networkidle');
   }
 
-  // Step 3: Shop Input Store
+  // Step 3: Shop Input Store + Compliance Check
   await page.goto(`${baseUrl}/shop`);
   await page.waitForLoadState('networkidle');
+  await expect(page.getByTestId('crop-tab-btn')).toBeVisible();
   await page.screenshot({ path: path.join(outDir, '03-shop-store.png'), fullPage: true });
 
-  // Step 4: Mobile Viewport Check (390x844 entry-level Android reference)
+  // Step 4: About / Nursery / Field Results routes
+  await page.goto(`${baseUrl}/nursery`);
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({ path: path.join(outDir, '04-nursery-calculator.png'), fullPage: true });
+
+  // Step 5: Mobile Viewport Check (390x844 entry-level Android reference)
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(baseUrl);
   await page.waitForLoadState('networkidle');
-  await page.screenshot({ path: path.join(outDir, '04-mobile-home.png'), fullPage: true });
+  await page.screenshot({ path: path.join(outDir, '05-mobile-home.png'), fullPage: true });
 });

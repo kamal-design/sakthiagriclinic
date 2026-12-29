@@ -93,7 +93,7 @@ export function StepWizardShell({
                   type="button"
                   disabled={!done && !active}
                   onClick={() => done && onStepChange(idx)}
-                  className={`flex min-h-10 items-center gap-2 rounded-lg border px-3 text-xs font-bold transition-colors ${
+                  className={`pressable flex min-h-10 items-center gap-2 rounded-lg border px-3 text-xs font-bold ${
                     active
                       ? "border-canopy bg-canopy text-white"
                       : done

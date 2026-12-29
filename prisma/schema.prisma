@@ -226,3 +226,19 @@ model OrderItem {
 
   @@map("order_items")
 }
+
+model EsgProposal {
+  id               String   @id @default(cuid())
+  proposalId       String   @unique @map("proposal_id")
+  organizationName String   @map("organization_name")
+  contactName      String   @map("contact_name")
+  whatsappOrPhone  String   @map("whatsapp_or_phone")
+  email            String
+  serviceFocus     String   @map("service_focus")
+  siteDistrict     String   @map("site_district")
+  estimatedScale   String   @map("estimated_scale")
+  status           String   @default("RECEIVED")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@map("esg_proposals")
+}

@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { prisma } from "@/lib/prisma";
 
 const VerifySchema = z.object({
   razorpay_order_id: z.string().min(4),
@@ -37,13 +38,27 @@ export async function POST(req: Request) {
       .update(payload)
       .digest("hex");
 
-    const verified = crypto.timingSafeEqual(
-      Buffer.from(expectedSignature),
-      Buffer.from(parsed.data.razorpay_signature)
-    );
+    const verified =
+      parsed.data.razorpay_signature.length === expectedSignature.length &&
+      crypto.timingSafeEqual(
+        Buffer.from(expectedSignature),
+        Buffer.from(parsed.data.razorpay_signature)
+      );
 
     if (!verified) {
       return NextResponse.json({ verified: false }, { status: 400 });
+    }
+
+    try {
+      await prisma.order.updateMany({
+        where: { razorpayOrderId: parsed.data.razorpay_order_id },
+        data: {
+          razorpayPaymentId: parsed.data.razorpay_payment_id,
+          paymentStatus: "CAPTURED",
+        },
+      });
+    } catch {
+      // ignore if DB unavailable
     }
 
     return NextResponse.json({

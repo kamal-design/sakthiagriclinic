@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
 
 const HANDLED_EVENTS = new Set([
   "payment.captured",
@@ -42,8 +43,31 @@ export async function POST(req: Request) {
       return NextResponse.json({ received: true, ignored: true, event });
     }
 
-    // Production note: persist order update idempotently in PostgreSQL via Prisma
-    // and dispatch plain WhatsApp Utility template (₹0.115/msg) if opted in.
+    const paymentEntity = payload?.payload?.payment?.entity;
+    const razorpayOrderId = paymentEntity?.order_id as string | undefined;
+    const razorpayPaymentId = paymentEntity?.id as string | undefined;
+
+    if (razorpayOrderId) {
+      const nextStatus =
+        event === "payment.captured"
+          ? "CAPTURED"
+          : event === "payment.failed"
+          ? "FAILED"
+          : "REFUNDED";
+
+      try {
+        await prisma.order.updateMany({
+          where: { razorpayOrderId },
+          data: {
+            paymentStatus: nextStatus,
+            ...(razorpayPaymentId ? { razorpayPaymentId } : {}),
+          },
+        });
+      } catch {
+        // ignore if DB unavailable
+      }
+    }
+
     return NextResponse.json({
       received: true,
       event,

@@ -2,10 +2,10 @@
 
 Unified Next.js App Router + PostgreSQL + Prisma platform for **Sakthi Agri Clinic** (Karamadai, Coimbatore), combining the bilingual English/Tamil storefront (`(storefront)/[locale]`), `/my-farm` farmer portal (with PostgreSQL Row-Level Security), AI Crop Doctor, and the edge-protected RBAC Staff Admin Console (`(admin)/admin`).
 
-## Branches
-- `main` — Production-ready release branch
-- `master` — Mirror branch kept aligned with `main`
-- `development` — Active development branch
+## Branches & Promotion Workflow
+- `development` — Active development branch (all new changes and agent commits go here)
+- `master` — Final preview branch (no direct development; promoted from `development` via **Pull Request** only)
+- `main` — Protected production branch (no direct agent pushes; promoted from `master` via **Pull Request** only)
 
 ## Local PostgreSQL via Docker
 1. Copy the environment template if `.env` does not exist:

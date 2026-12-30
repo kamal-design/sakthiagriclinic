@@ -63,6 +63,28 @@ export function BillingClient({
   ) => {
     setNotice(null);
     setWaUrl(null);
+    if (action === "GENERATE_LINK") {
+      const linkRes = await fetch("/api/billing/payment-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ invoiceId }),
+      });
+      const linkJson = await linkRes.json();
+      if (!linkRes.ok) {
+        setNotice(linkJson.error || "Failed to generate payment link");
+        return;
+      }
+      setInvoices((prev) =>
+        prev.map((inv) =>
+          inv.id === invoiceId
+            ? { ...inv, razorpayPaymentLinkUrl: linkJson.shortUrl }
+            : inv
+        )
+      );
+      setNotice(`Razorpay Partial-Pay Link ready (${linkJson.mode}): ${linkJson.shortUrl}`);
+      return;
+    }
+
     const res = await fetch("/api/admin/billing", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -73,16 +95,7 @@ export function BillingClient({
       setNotice(data.error || "Action failed");
       return;
     }
-    if (action === "GENERATE_LINK") {
-      setInvoices((prev) =>
-        prev.map((inv) =>
-          inv.id === invoiceId
-            ? { ...inv, razorpayPaymentLinkUrl: data.linkUrl }
-            : inv
-        )
-      );
-      setNotice(`Razorpay Partial-Pay Link ready: ${data.linkUrl}`);
-    } else if (action === "TRIGGER_WHATSAPP") {
+    if (action === "TRIGGER_WHATSAPP") {
       setWaUrl(data.whatsappUrl);
       setNotice("WhatsApp Utility reminder logged!");
     } else if (action === "TRIGGER_AI_CALL") {

@@ -30,6 +30,7 @@ export function SiteHeader() {
     { href: "/nursery", label: lang === "en" ? "Nursery" : "நாற்றங்கால்" },
     { href: "/book-farm-visit", label: lang === "en" ? "Farm Visit" : "கள வருகை" },
     { href: "/advisory-services", label: lang === "en" ? "Soil Lab" : "மண் ஆய்வகம்" },
+    { href: "/my-farm", label: lang === "en" ? "My Farm" : "என் பண்ணை" },
     { href: "/sustainability", label: lang === "en" ? "ESG & Drip" : "நீர் சேமிப்பு" },
     { href: "/case-studies", label: lang === "en" ? "Field Results" : "கள முடிவுகள்" },
     { href: "/about", label: lang === "en" ? "About" : "எங்களை பற்றி" },

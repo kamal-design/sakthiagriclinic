@@ -1,5 +1,5 @@
 // PostgreSQL schema for Sakthi Agri Clinic (Prisma ORM)
-// Clean, Split, and Seed architecture: enforces regulatory compliance, GST 2.0, shipping routing, and bilingual legacy migration.
+// Unified Storefront + AI Crop Doctor + Protected RBAC Admin Dashboard
 
 generator client {
   provider = "prisma-client-js"
@@ -8,6 +8,14 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  FARMER
+  SUPER_ADMIN
+  LAB_TECH
+  AGRONOMIST
+  DISPATCHER
 }
 
 enum CheckoutMode {
@@ -40,6 +48,25 @@ enum PaymentStatus {
   REFUNDED
 }
 
+model User {
+  id              String            @id @default(uuid())
+  role            UserRole          @default(FARMER)
+  fullName        String            @map("full_name")
+  phoneWhatsapp   String            @unique @map("phone_whatsapp")
+  email           String?
+  district        String?
+  pincode         String?
+  totalAcres      Float?            @map("total_acres")
+  cropsList       String[]          @default([]) @map("crops_list")
+  preferredLocale String            @default("ta") @map("preferred_locale")
+  soilReports     SoilWaterReport[] @relation("FarmerReports")
+  publishedReports SoilWaterReport[] @relation("PublisherReports")
+  auditLogs       AdminAuditLog[]
+  createdAt       DateTime          @default(now()) @map("created_at")
+
+  @@map("users")
+}
+
 model Product {
   id                String           @id @default(cuid())
   sku               String           @unique
@@ -53,12 +80,13 @@ model Product {
   hsnCode           String           @map("hsn_code")
   gstRate           Int              @map("gst_rate") // 0, 5, or 18
   batchNo           String           @map("batch_no")
-  expiryDate        String           @map("expiry_date")
+  expiryDate        String           @map("expiry_date") // MM/YYYY or ISO date
   regType           RegType          @map("reg_type")
   regNumber         String?          @map("reg_number")
   qrVerifyUrl       String           @map("qr_verify_url")
   shippingClass     ShippingClass    @map("shipping_class")
   ecoTags           String[]         @map("eco_tags")
+  stockQty          Int              @default(50) @map("stock_qty")
   dosageSchedules   DosageSchedule[]
   orderItems        OrderItem[]
   createdAt         DateTime         @default(now()) @map("created_at")
@@ -84,21 +112,39 @@ model DosageSchedule {
 }
 
 model NurseryInventory {
-  id                 String  @id @default(cuid())
-  slug               String  @unique
-  cropEn             String  @map("crop_en")
-  cropTa             String  @map("crop_ta")
+  id                 String           @id @default(cuid())
+  slug               String           @unique
+  cropEn             String           @map("crop_en")
+  cropTa             String           @map("crop_ta")
   varieties          String
-  seasonWindow       String  @map("season_window")
-  plantsPerHa        Int     @map("plants_per_ha")
-  yieldRef           String  @map("yield_ref")
-  annualCapacity     Int     @map("annual_capacity")
-  sourcingOrigin     String  @map("sourcing_origin")
-  availableQty       Int     @map("available_qty")
-  advancePct         Int     @default(25) @map("advance_pct")
-  isForestRestricted Boolean @default(false) @map("is_forest_restricted")
+  seasonWindow       String           @map("season_window")
+  plantsPerHa        Int              @map("plants_per_ha")
+  yieldRef           String           @map("yield_ref")
+  annualCapacity     Int              @map("annual_capacity")
+  sourcingOrigin     String           @map("sourcing_origin")
+  availableQty       Int              @map("available_qty")
+  advancePct         Int              @default(25) @map("advance_pct")
+  isForestRestricted Boolean          @default(false) @map("is_forest_restricted")
+  bookings           NurseryBooking[]
 
   @@map("nursery_inventory")
+}
+
+model NurseryBooking {
+  id            String           @id @default(cuid())
+  bookingRef    String           @unique @map("booking_ref")
+  nurseryId     String           @map("nursery_id")
+  nursery       NurseryInventory @relation(fields: [nurseryId], references: [id])
+  farmerName    String           @map("farmer_name")
+  phoneWhatsapp String           @map("phone_whatsapp")
+  quantity      Int
+  seasonSlot    String           @map("season_slot")
+  advancePaid   Int              @default(0) @map("advance_paid")
+  status        String           @default("PENDING_ADVANCE") // PENDING_ADVANCE | CONFIRMED | FOREST_OFFLINE_QUEUE | HANDED_OVER
+  notes         String?
+  createdAt     DateTime         @default(now()) @map("created_at")
+
+  @@map("nursery_bookings")
 }
 
 model Service {
@@ -186,7 +232,11 @@ model FarmVisit {
   areaUnit            String   @map("area_unit")
   cropAllocationsJson Json     @map("crop_allocations_json")
   preferredDate       String   @map("preferred_date")
-  status              String   @default("REQUESTED")
+  status              String   @default("NEW") // NEW | CONFIRMED | ASSIGNED | VISITED | COMPLETED
+  assignedCorridor    String?  @map("assigned_corridor")
+  assignedAgronomist  String?  @map("assigned_agronomist")
+  agronomistNotes     String?  @map("agronomist_notes")
+  prescriptionSkus    String[] @default([]) @map("prescription_skus")
   whatsappOptIn       Boolean  @default(false) @map("whatsapp_opt_in")
   createdAt           DateTime @default(now()) @map("created_at")
 
@@ -199,6 +249,11 @@ model Order {
   razorpayOrderId   String?       @unique @map("razorpay_order_id")
   razorpayPaymentId String?       @unique @map("razorpay_payment_id")
   paymentStatus     PaymentStatus @default(CREATED) @map("payment_status")
+  dispatchStatus    String        @default("AWAITING_DISPATCH") @map("dispatch_status") // AWAITING_DISPATCH | PACKED | DISPATCHED | DELIVERED
+  shippingClass     ShippingClass @default(PARCEL) @map("shipping_class")
+  trackingNumber    String?       @map("tracking_number")
+  carrierName       String?       @map("carrier_name")
+  dispatchedAt      DateTime?     @map("dispatched_at")
   buyerName         String        @map("buyer_name")
   buyerWhatsapp     String        @map("buyer_whatsapp")
   buyerGstin        String?       @map("buyer_gstin")
@@ -241,4 +296,62 @@ model EsgProposal {
   createdAt        DateTime @default(now()) @map("created_at")
 
   @@map("esg_proposals")
+}
+
+model SoilWaterReport {
+  id                 String    @id @default(uuid())
+  sampleCode         String    @unique @map("sample_code") // e.g., SAC-LAB-2026-0412
+  farmerId           String    @map("farmer_id")
+  farmer             User      @relation("FarmerReports", fields: [farmerId], references: [id])
+  reportType         String    @map("report_type") // SOIL | WATER
+  collectedAt        DateTime  @map("collected_at")
+  status             String    @default("RECEIVED") // RECEIVED | TESTING | PUBLISHED
+  ph                 Float?
+  ecDsM              Float?    @map("ec_ds_m")
+  organicCarbonPct   Float?    @map("organic_carbon_pct")
+  nitrogenKgHa       Float?    @map("nitrogen_kg_ha")
+  phosphorusKgHa     Float?    @map("phosphorus_kg_ha")
+  potassiumKgHa      Float?    @map("potassium_kg_ha")
+  extraMetricsJson   Json?     @map("extra_metrics_json")
+  agronomistNotesEn  String?   @map("agronomist_notes_en")
+  agronomistNotesTa  String?   @map("agronomist_notes_ta")
+  recommendedSkus    String[]  @default([]) @map("recommended_skus")
+  pdfUrl             String?   @map("pdf_url")
+  publishedById      String?   @map("published_by")
+  publishedBy        User?     @relation("PublisherReports", fields: [publishedById], references: [id])
+  publishedAt        DateTime? @map("published_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+
+  @@map("soil_water_reports")
+}
+
+model AdminAuditLog {
+  id         String   @id @default(uuid())
+  actorId    String   @map("actor_id")
+  actor      User     @relation(fields: [actorId], references: [id])
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String   @map("entity_id")
+  diffJson   Json?    @map("diff_json")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("admin_audit_logs")
+}
+
+model AiEscalation {
+  id               String   @id @default(uuid())
+  ticketCode       String   @unique @map("ticket_code")
+  farmerName       String   @map("farmer_name")
+  phoneWhatsapp    String   @map("phone_whatsapp")
+  crop             String
+  symptomText      String   @map("symptom_text")
+  photoLabel       String?  @map("photo_label")
+  confidencePct    Int      @default(45) @map("confidence_pct")
+  severity         String   @default("HIGH") // MODERATE | HIGH | OUTBREAK
+  status           String   @default("OPEN") // OPEN | REVIEWED | WHATSAPP_REPLIED
+  agronomistReply  String?  @map("agronomist_reply")
+  recommendedSkus  String[] @default([]) @map("recommended_skus")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@map("ai_escalations")
 }

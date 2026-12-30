@@ -42,7 +42,9 @@ export function SiteFooter() {
               { href: "/crop-doctor", en: "AI Crop Doctor", ta: "AI பயிர் மருத்துவர்" },
               { href: "/nursery", en: "SAB Nursery Calculator", ta: "SAB நாற்றங்கால் கணக்கிடு" },
               { href: "/book-farm-visit", en: "Book Farm Visit", ta: "கள வருகை முன்பதிவு" },
+              { href: "/my-farm", en: "My Farm (Reports & Orders)", ta: "என் பண்ணை" },
               { href: "/contact", en: "Contact Us", ta: "தொடர்பு" },
+              { href: "/admin/login", en: "Staff Admin Portal", ta: "நிர்வாக தளம்" },
             ].map((item) => (
               <li key={item.href}>
                 <Link

@@ -18,8 +18,31 @@ export default function CropDoctorPage() {
   const [symptom, setSymptom] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
   const [resultShown, setResultShown] = useState(false);
+  const [escalationTicket, setEscalationTicket] = useState<string | null>(null);
 
   const isOffLabelBlocked = OFF_LABEL_PATTERN.test(symptom);
+
+  const escalateToAgronomist = async () => {
+    try {
+      const res = await fetch("/api/webhooks/whatsapp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          farmerName: "Web Crop Doctor Farmer",
+          crop: "Field Crop",
+          symptomText: symptom || "Leaf photo uploaded for triage",
+          photoLabel: fileName || "leaf-photo.jpg",
+          confidencePct: 44,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ticketCode) {
+        setEscalationTicket(data.ticketCode);
+      }
+    } catch {
+      // ignore
+    }
+  };
 
   const recommendedProducts = PRODUCTS.filter(
     (p) => p.slug === "antagon-bio-fungicide" || p.slug === "sab-soil-pro-actor"
@@ -172,14 +195,26 @@ export default function CropDoctorPage() {
               </p>
             </div>
 
-            <Link
-              href="/book-farm-visit"
-              className="inline-flex min-h-12 items-center rounded-lg bg-terracotta px-5 text-sm font-bold text-white hover:bg-terracotta-hover"
-            >
-              {lang === "en"
-                ? "Urgent Outbreak? Book Farm Visit"
-                : "அவசர உதவிக்கு கள வருகை முன்பதிவு"}
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <ActionButton variant="terracotta" onClick={escalateToAgronomist}>
+                {lang === "en"
+                  ? "Flag Photo for Agronomist Review"
+                  : "நிபுணர் ஆய்வுக்கு அனுப்புக"}
+              </ActionButton>
+              <Link
+                href="/book-farm-visit"
+                className="inline-flex min-h-12 items-center rounded-lg bg-canopy px-5 text-sm font-bold text-white hover:bg-forest"
+              >
+                {lang === "en"
+                  ? "Urgent Outbreak? Book Farm Visit"
+                  : "அவசர உதவிக்கு கள வருகை முன்பதிவு"}
+              </Link>
+            </div>
+            {escalationTicket && (
+              <p className="mt-2 text-sm font-bold text-safe">
+                Escalated to Agronomist Queue: {escalationTicket}
+              </p>
+            )}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">

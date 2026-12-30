@@ -175,6 +175,20 @@ async function seed() {
     },
   });
 
+  await prisma.user.upsert({
+    where: { phoneWhatsapp: "9442253025" },
+    update: { role: UserRole.SHOP_MANAGER, fullName: "R. Prakash (JV Shop Manager)" },
+    create: {
+      role: UserRole.SHOP_MANAGER,
+      fullName: "R. Prakash (JV Shop Manager)",
+      phoneWhatsapp: "9442253025",
+      email: "jvshop@sakthiagriclinic.com",
+      district: "Coimbatore",
+      pincode: "641104",
+      preferredLocale: "ta",
+    },
+  });
+
   const farmer1 = await prisma.user.upsert({
     where: { phoneWhatsapp: "9842211111" },
     update: {
@@ -447,7 +461,245 @@ async function seed() {
     },
   });
 
-  console.log("Seeded unified Sakthi Agri Clinic Storefront + Admin + Soil Lab + RBAC data.");
+  // Seed Fertilizer JV Shops, Central Wholesale Stock, Per-Shop Stock & Billing Invoices
+  const shop1 = await prisma.fertilizerJvShop.upsert({
+    where: { shopCode: "JV-CBE-01" },
+    update: {},
+    create: {
+      shopCode: "JV-CBE-01",
+      shopName: "Karamadai Sakthi JV Agro Kendra",
+      ownerName: "R. Prakash",
+      phoneWhatsapp: "9442253025",
+      district: "Coimbatore",
+      address: "Mettupalayam Main Rd, Karamadai - 641104",
+      gstin: "33AABCS1122K1Z4",
+      fcoLicenseNo: "TN-FCO-CBE-2025-104",
+      jvType: "JOINT_VENTURE",
+      jvMarginPct: 12.5,
+      creditLimitPaise: BigInt(25000000), // ₹2,50,000
+    },
+  });
+
+  const shop2 = await prisma.fertilizerJvShop.upsert({
+    where: { shopCode: "JV-ERD-02" },
+    update: {},
+    create: {
+      shopCode: "JV-ERD-02",
+      shopName: "Erode Green Soil Partner Depot",
+      ownerName: "S. Velmurugan",
+      phoneWhatsapp: "9842266666",
+      district: "Erode",
+      address: "Bhavani Road, Erode - 638001",
+      gstin: "33AAECE2233M1Z9",
+      fcoLicenseNo: "TN-FCO-ERD-2024-882",
+      jvType: "FRANCHISE",
+      jvMarginPct: 10.0,
+      creditLimitPaise: BigInt(18000000), // ₹1,80,000
+    },
+  });
+
+  const shop3 = await prisma.fertilizerJvShop.upsert({
+    where: { shopCode: "JV-POL-03" },
+    update: {},
+    create: {
+      shopCode: "JV-POL-03",
+      shopName: "Pollachi Coconut & Bio Mart",
+      ownerName: "M. Arumugam",
+      phoneWhatsapp: "9842277777",
+      district: "Coimbatore",
+      address: "Udumalpet Road, Pollachi - 642001",
+      gstin: "33AAACP7788L1Z1",
+      fcoLicenseNo: "TN-FCO-POL-2025-319",
+      jvType: "WHOLESALE_DEALER",
+      jvMarginPct: 8.5,
+      creditLimitPaise: BigInt(15000000), // ₹1,50,000
+      creditPaused: true,
+    },
+  });
+
+  const neemProd = await prisma.product.findUnique({ where: { sku: "SAC-BIO-003" } });
+  const potashProd = await prisma.product.findUnique({ where: { sku: "SAC-BIO-005" } });
+  const gypsumProd = await prisma.product.findUnique({ where: { sku: "SAC-MIN-001" } });
+
+  if (neemProd && potashProd && gypsumProd && verminProd) {
+    await prisma.wholesaleFertilizerStock.upsert({
+      where: { productId_batchNo: { productId: neemProd.id, batchNo: "NCK-26K-405" } },
+      update: {},
+      create: {
+        productId: neemProd.id,
+        batchNo: "NCK-26K-405",
+        expiryDate: new Date("2028-06-30"),
+        unitType: "BAG_50KG",
+        totalReceivedQty: 600,
+        availableWholesaleQty: 420,
+        wholesaleRatePaise: BigInt(135000), // ₹1,350 per 50kg bag
+      },
+    });
+
+    await prisma.wholesaleFertilizerStock.upsert({
+      where: { productId_batchNo: { productId: gypsumProd.id, batchNo: "GYP-26K-101" } },
+      update: {},
+      create: {
+        productId: gypsumProd.id,
+        batchNo: "GYP-26K-101",
+        expiryDate: new Date("2029-12-31"),
+        unitType: "BAG_50KG",
+        totalReceivedQty: 1000,
+        availableWholesaleQty: 740,
+        wholesaleRatePaise: BigInt(32000), // ₹320 per 50kg bag
+      },
+    });
+
+    await prisma.wholesaleFertilizerStock.upsert({
+      where: { productId_batchNo: { productId: potashProd.id, batchNo: "BPK-26K-211" } },
+      update: {},
+      create: {
+        productId: potashProd.id,
+        batchNo: "BPK-26K-211",
+        expiryDate: new Date("2027-11-30"),
+        unitType: "LITER_CAN",
+        totalReceivedQty: 300,
+        availableWholesaleQty: 185,
+        wholesaleRatePaise: BigInt(125000), // ₹1,250 per 5L can
+      },
+    });
+
+    await prisma.wholesaleFertilizerStock.upsert({
+      where: { productId_batchNo: { productId: verminProd.id, batchNo: "VMT-26K-108" } },
+      update: {},
+      create: {
+        productId: verminProd.id,
+        batchNo: "VMT-26K-108",
+        expiryDate: new Date("2027-12-31"),
+        unitType: "BAG_50KG",
+        totalReceivedQty: 500,
+        availableWholesaleQty: 310,
+        wholesaleRatePaise: BigInt(78000), // ₹780 per 50kg bag
+      },
+    });
+
+    // Per-Shop Live Stocks (with low-stock cells < 20 bags for reorder alerts)
+    const shopStockSeeds = [
+      { shopId: shop1.id, productId: neemProd.id, batchNo: "NCK-26K-405", availableQty: 45, reorderLevel: 20 },
+      { shopId: shop1.id, productId: gypsumProd.id, batchNo: "GYP-26K-101", availableQty: 14, reorderLevel: 25 },
+      { shopId: shop1.id, productId: potashProd.id, batchNo: "BPK-26K-211", availableQty: 28, reorderLevel: 15 },
+      { shopId: shop2.id, productId: neemProd.id, batchNo: "NCK-26K-405", availableQty: 12, reorderLevel: 20 },
+      { shopId: shop2.id, productId: gypsumProd.id, batchNo: "GYP-26K-101", availableQty: 90, reorderLevel: 25 },
+      { shopId: shop2.id, productId: verminProd.id, batchNo: "VMT-26K-108", availableQty: 8, reorderLevel: 20 },
+      { shopId: shop3.id, productId: neemProd.id, batchNo: "NCK-26K-405", availableQty: 32, reorderLevel: 20 },
+      { shopId: shop3.id, productId: potashProd.id, batchNo: "BPK-26K-211", availableQty: 6, reorderLevel: 15 },
+    ];
+    for (const s of shopStockSeeds) {
+      await prisma.shopFertilizerStock.upsert({
+        where: { shopId_productId_batchNo: { shopId: s.shopId, productId: s.productId, batchNo: s.batchNo } },
+        update: {},
+        create: { ...s, lastRestockedAt: new Date("2026-12-22") },
+      });
+    }
+  }
+
+  // Seed Billing Invoices & Follow-Ups
+  const today = new Date();
+  const daysFromNow = (d: number) => new Date(today.getTime() + d * 86400000);
+
+  await prisma.billingInvoice.upsert({
+    where: { invoiceNo: "SAC-2026-00841" },
+    update: {},
+    create: {
+      invoiceNo: "SAC-2026-00841",
+      buyerType: "JV_SHOP",
+      shopId: shop1.id,
+      totalAmountPaise: BigInt(6750000), // ₹67,500
+      amountPaidPaise: BigInt(3000000),  // ₹30,000 paid
+      amountDuePaise: BigInt(3750000),   // ₹37,500 due
+      paymentStatus: "PARTIALLY_PAID",
+      dueDate: daysFromNow(3),
+      razorpayPaymentLinkId: "plink_sac_00841",
+      razorpayPaymentLinkUrl: "https://rzp.io/i/sac00841",
+      autoFollowupEnabled: true,
+    },
+  });
+
+  const invOverdue2d = await prisma.billingInvoice.upsert({
+    where: { invoiceNo: "SAC-2026-00838" },
+    update: {},
+    create: {
+      invoiceNo: "SAC-2026-00838",
+      buyerType: "JV_SHOP",
+      shopId: shop2.id,
+      totalAmountPaise: BigInt(4800000), // ₹48,000
+      amountPaidPaise: BigInt(0),
+      amountDuePaise: BigInt(4800000),
+      paymentStatus: "OVERDUE",
+      dueDate: daysFromNow(-3),
+      razorpayPaymentLinkId: "plink_sac_00838",
+      razorpayPaymentLinkUrl: "https://rzp.io/i/sac00838",
+      autoFollowupEnabled: true,
+    },
+  });
+
+  await prisma.billingInvoice.upsert({
+    where: { invoiceNo: "SAC-2026-00825" },
+    update: {},
+    create: {
+      invoiceNo: "SAC-2026-00825",
+      buyerType: "JV_SHOP",
+      shopId: shop3.id,
+      totalAmountPaise: BigInt(8200000), // ₹82,000
+      amountPaidPaise: BigInt(2000000),
+      amountDuePaise: BigInt(6200000),
+      paymentStatus: "OVERDUE",
+      dueDate: daysFromNow(-8),
+      razorpayPaymentLinkId: "plink_sac_00825",
+      razorpayPaymentLinkUrl: "https://rzp.io/i/sac00825",
+      autoFollowupEnabled: true,
+    },
+  });
+
+  await prisma.billingInvoice.upsert({
+    where: { invoiceNo: "SAC-2026-00845" },
+    update: {},
+    create: {
+      invoiceNo: "SAC-2026-00845",
+      buyerType: "FARMER",
+      userId: farmer1.id,
+      totalAmountPaise: BigInt(249000), // ₹2,490
+      amountPaidPaise: BigInt(249000),
+      amountDuePaise: BigInt(0),
+      paymentStatus: "PAID",
+      dueDate: daysFromNow(-1),
+      autoFollowupEnabled: false,
+    },
+  });
+
+  const existingFollowupCount = await prisma.paymentFollowup.count({
+    where: { invoiceId: invOverdue2d.id },
+  });
+  if (existingFollowupCount === 0) {
+    await prisma.paymentFollowup.createMany({
+      data: [
+        {
+          invoiceId: invOverdue2d.id,
+          channel: "WHATSAPP_LINK",
+          triggerStage: "DUE_TODAY",
+          status: "DELIVERED",
+          outcome: "LINK_SENT",
+          callSummary: "WhatsApp Utility payment link sent for ₹48,000.",
+        },
+        {
+          invoiceId: invOverdue2d.id,
+          channel: "AI_VOICE_CALL",
+          triggerStage: "OVERDUE_2D",
+          status: "ANSWERED",
+          outcome: "PROMISED_DATE",
+          callSummary:
+            "Sarvam AI Tamil call: Owner S. Velmurugan confirmed UPI transfer of ₹25,000 within 48 hours and requested fresh WhatsApp link.",
+        },
+      ],
+    });
+  }
+
+  console.log("Seeded unified Sakthi Agri Clinic Storefront + Admin + Soil Lab + Billing + JV Wholesale data.");
 }
 
 seed()

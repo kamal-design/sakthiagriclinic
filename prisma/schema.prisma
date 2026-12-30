@@ -16,6 +16,7 @@ enum UserRole {
   LAB_TECH
   AGRONOMIST
   DISPATCHER
+  SHOP_MANAGER
 }
 
 enum CheckoutMode {
@@ -59,10 +60,11 @@ model User {
   totalAcres      Float?            @map("total_acres")
   cropsList       String[]          @default([]) @map("crops_list")
   preferredLocale String            @default("ta") @map("preferred_locale")
-  soilReports     SoilWaterReport[] @relation("FarmerReports")
+  soilReports      SoilWaterReport[] @relation("FarmerReports")
   publishedReports SoilWaterReport[] @relation("PublisherReports")
-  auditLogs       AdminAuditLog[]
-  createdAt       DateTime          @default(now()) @map("created_at")
+  auditLogs        AdminAuditLog[]
+  billingInvoices  BillingInvoice[]
+  createdAt        DateTime          @default(now()) @map("created_at")
 
   @@map("users")
 }
@@ -89,6 +91,8 @@ model Product {
   stockQty          Int              @default(50) @map("stock_qty")
   dosageSchedules   DosageSchedule[]
   orderItems        OrderItem[]
+  wholesaleStocks   WholesaleFertilizerStock[]
+  shopStocks        ShopFertilizerStock[]
   createdAt         DateTime         @default(now()) @map("created_at")
   updatedAt         DateTime         @updatedAt @map("updated_at")
 
@@ -354,4 +358,95 @@ model AiEscalation {
   createdAt        DateTime @default(now()) @map("created_at")
 
   @@map("ai_escalations")
+}
+
+model FertilizerJvShop {
+  id               String                @id @default(uuid())
+  shopCode         String                @unique @map("shop_code") // e.g., JV-CBE-01
+  shopName         String                @map("shop_name")
+  ownerName        String                @map("owner_name")
+  phoneWhatsapp    String                @map("phone_whatsapp")
+  district         String
+  address          String
+  gstin            String?
+  fcoLicenseNo     String                @map("fco_license_no")
+  jvType           String                @map("jv_type") // JOINT_VENTURE | FRANCHISE | WHOLESALE_DEALER
+  jvMarginPct      Float                 @default(0) @map("jv_margin_pct")
+  creditLimitPaise BigInt                @default(0) @map("credit_limit_paise")
+  creditPaused     Boolean               @default(false) @map("credit_paused")
+  isActive         Boolean               @default(true) @map("is_active")
+  invoices         BillingInvoice[]
+  shopStocks       ShopFertilizerStock[]
+  createdAt        DateTime              @default(now()) @map("created_at")
+
+  @@map("fertilizer_jv_shops")
+}
+
+model BillingInvoice {
+  id                     String            @id @default(uuid())
+  invoiceNo              String            @unique @map("invoice_no") // e.g., SAC-2026-00841
+  buyerType              String            @map("buyer_type") // FARMER | JV_SHOP | B2B_ESTATE
+  userId                 String?           @map("user_id")
+  user                   User?             @relation(fields: [userId], references: [id])
+  shopId                 String?           @map("shop_id")
+  shop                   FertilizerJvShop? @relation(fields: [shopId], references: [id])
+  totalAmountPaise       BigInt            @map("total_amount_paise")
+  amountPaidPaise        BigInt            @default(0) @map("amount_paid_paise")
+  amountDuePaise         BigInt            @map("amount_due_paise")
+  paymentStatus          String            @default("PENDING") @map("payment_status") // PAID | PARTIALLY_PAID | PENDING | OVERDUE
+  dueDate                DateTime          @map("due_date")
+  razorpayPaymentLinkId  String?           @map("razorpay_payment_link_id")
+  razorpayPaymentLinkUrl String?           @map("razorpay_payment_link_url")
+  promisedPayDate        DateTime?         @map("promised_pay_date")
+  autoFollowupEnabled    Boolean           @default(true) @map("auto_followup_enabled")
+  followups              PaymentFollowup[]
+  createdAt              DateTime          @default(now()) @map("created_at")
+
+  @@map("billing_invoices")
+}
+
+model PaymentFollowup {
+  id           String         @id @default(uuid())
+  invoiceId    String         @map("invoice_id")
+  invoice      BillingInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  channel      String         // WHATSAPP_LINK | AI_VOICE_CALL | SMS
+  triggerStage String         @map("trigger_stage") // BEFORE_DUE | DUE_TODAY | OVERDUE_2D | OVERDUE_7D
+  status       String         // SENT | DELIVERED | ANSWERED | NO_ANSWER | FAILED
+  outcome      String?        // PAID | PROMISED_DATE | LINK_SENT | DISPUTE | REQUESTED_HUMAN
+  callSummary  String?        @map("call_summary")
+  executedAt   DateTime       @default(now()) @map("executed_at")
+
+  @@map("payment_followups")
+}
+
+model WholesaleFertilizerStock {
+  id                    String    @id @default(uuid())
+  productId             String    @map("product_id")
+  product               Product   @relation(fields: [productId], references: [id])
+  batchNo               String    @map("batch_no")
+  expiryDate            DateTime? @map("expiry_date")
+  unitType              String    @map("unit_type") // BAG_50KG | BAG_25KG | LITER_CAN
+  totalReceivedQty      Int       @map("total_received_qty")
+  availableWholesaleQty Int       @map("available_wholesale_qty")
+  wholesaleRatePaise    BigInt    @map("wholesale_rate_paise")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  @@unique([productId, batchNo])
+  @@map("wholesale_fertilizer_stock")
+}
+
+model ShopFertilizerStock {
+  id            String           @id @default(uuid())
+  shopId        String           @map("shop_id")
+  shop          FertilizerJvShop @relation(fields: [shopId], references: [id])
+  productId     String           @map("product_id")
+  product       Product          @relation(fields: [productId], references: [id])
+  batchNo       String           @map("batch_no")
+  availableQty  Int              @default(0) @map("available_qty")
+  reorderLevel  Int              @default(20) @map("reorder_level")
+  lastRestockedAt DateTime?      @map("last_restocked_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+
+  @@unique([shopId, productId, batchNo])
+  @@map("shop_fertilizer_stock")
 }

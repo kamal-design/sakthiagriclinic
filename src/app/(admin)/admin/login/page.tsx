@@ -9,6 +9,7 @@ const DEMO_STAFF = [
   { role: "LAB_TECH", name: "Dr. S. Ravichandran", phone: "9442253022", desc: "Soil & Water Lab reports + PDFs" },
   { role: "AGRONOMIST", name: "B. Uma Maheswari", phone: "9442253023", desc: "Farm visits & AI photo escalations" },
   { role: "DISPATCHER", name: "K. Shiva", phone: "9442253024", desc: "Order dispatch, lorry AWB & nursery" },
+  { role: "SHOP_MANAGER", name: "R. Prakash", phone: "9442253025", desc: "Partner JV Shop daily stock sales & updates" },
 ];
 
 export default function AdminLoginPage() {

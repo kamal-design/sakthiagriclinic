@@ -5,22 +5,32 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   AlertTriangle,
+  Building2,
   CalendarCheck,
   FlaskConical,
+  IndianRupee,
   LayoutDashboard,
   LogOut,
   Package,
+  PhoneCall,
   ShoppingBag,
   Sprout,
+  Store,
   TreePine,
   Users,
+  Warehouse,
 } from "lucide-react";
 import { canRoleAccessAdminPath, SessionUser } from "@/lib/rbac";
 
 const NAV_ITEMS = [
   { href: "/admin", label: "Executive Overview", icon: LayoutDashboard },
   { href: "/admin/sales", label: "Sales & GST 2.0", icon: ShoppingBag },
+  { href: "/admin/billing", label: "Billing & Collections", icon: IndianRupee },
+  { href: "/admin/billing/follow-ups", label: "Payment Follow-Ups", icon: PhoneCall },
   { href: "/admin/products", label: "Products & Compliance", icon: Package },
+  { href: "/admin/fertilizer-jv", label: "JV Wholesale Stock", icon: Warehouse },
+  { href: "/admin/fertilizer-jv/shops", label: "JV Fertilizer Shops", icon: Store },
+  { href: "/admin/fertilizer-jv/stocks", label: "Shop Stock Matrix", icon: Building2 },
   { href: "/admin/farmers", label: "Farmers 360", icon: Users },
   { href: "/admin/soil-reports", label: "Soil & Water Lab", icon: FlaskConical },
   { href: "/admin/farm-visits", label: "Farm Visits", icon: CalendarCheck },

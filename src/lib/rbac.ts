@@ -3,13 +3,15 @@ export type AppRole =
   | "SUPER_ADMIN"
   | "LAB_TECH"
   | "AGRONOMIST"
-  | "DISPATCHER";
+  | "DISPATCHER"
+  | "SHOP_MANAGER";
 
 export const STAFF_ROLES: AppRole[] = [
   "SUPER_ADMIN",
   "LAB_TECH",
   "AGRONOMIST",
   "DISPATCHER",
+  "SHOP_MANAGER",
 ];
 
 export interface SessionUser {
@@ -31,7 +33,12 @@ export const ROLE_ALLOWED_ROUTES: Record<AppRole, string[]> = {
   SUPER_ADMIN: [
     "/admin",
     "/admin/sales",
+    "/admin/billing",
+    "/admin/billing/follow-ups",
     "/admin/products",
+    "/admin/fertilizer-jv",
+    "/admin/fertilizer-jv/shops",
+    "/admin/fertilizer-jv/stocks",
     "/admin/farmers",
     "/admin/soil-reports",
     "/admin/farm-visits",
@@ -46,7 +53,16 @@ export const ROLE_ALLOWED_ROUTES: Record<AppRole, string[]> = {
     "/admin/farmers",
     "/admin/soil-reports",
   ],
-  DISPATCHER: ["/admin", "/admin/sales", "/admin/nursery-rfqs", "/admin/farmers"],
+  DISPATCHER: [
+    "/admin",
+    "/admin/sales",
+    "/admin/billing",
+    "/admin/fertilizer-jv",
+    "/admin/fertilizer-jv/stocks",
+    "/admin/nursery-rfqs",
+    "/admin/farmers",
+  ],
+  SHOP_MANAGER: ["/admin", "/admin/fertilizer-jv/stocks"],
 };
 
 export function canRoleAccessAdminPath(role: AppRole, pathname: string): boolean {

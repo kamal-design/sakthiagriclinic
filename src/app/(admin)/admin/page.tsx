@@ -20,6 +20,8 @@ export default async function AdminExecutiveOverview({
     nurseryRows,
     recentLogs,
     products,
+    pendingInvoices,
+    lowShopStocks,
   ] = await Promise.all([
     prisma.order.findMany({ include: { items: true } }),
     prisma.farmVisit.count({ where: { status: { in: ["NEW", "CONFIRMED", "ASSIGNED"] } } }),
@@ -32,7 +34,21 @@ export default async function AdminExecutiveOverview({
       include: { actor: { select: { fullName: true, role: true } } },
     }),
     prisma.product.findMany(),
+    prisma.billingInvoice.findMany({
+      where: { paymentStatus: { not: "PAID" } },
+      select: { amountDuePaise: true, paymentStatus: true },
+    }),
+    prisma.shopFertilizerStock.findMany({
+      where: { availableQty: { lt: 20 } },
+      include: { shop: { select: { shopCode: true } }, product: { select: { sku: true } } },
+    }),
   ]);
+
+  const receivablesRupees =
+    pendingInvoices.reduce((s, i) => s + Number(i.amountDuePaise), 0) / 100;
+  const overdueInvoicesCount = pendingInvoices.filter(
+    (i) => i.paymentStatus === "OVERDUE"
+  ).length;
 
   const totalRevenuePaise = orders.reduce(
     (sum, o) =>
@@ -124,6 +140,33 @@ export default async function AdminExecutiveOverview({
           </div>
           <p className="mt-1 text-xs font-semibold text-ink-soft">
             Saplings ready across May–Jun & Jul–Dec slots
+          </p>
+        </Link>
+      </section>
+
+      {/* Billing Receivables & JV Shop Stock Strip */}
+      <section className="grid gap-4 md:grid-cols-2">
+        <Link href="/admin/billing" className="rounded-xl border border-line bg-surface p-5 hover:border-forest">
+          <div className="text-xs font-bold uppercase text-ink-muted">
+            Billing Receivables & Credit Follow-Ups
+          </div>
+          <div className="mt-1 text-2xl font-bold text-terracotta">
+            {formatINR(Math.round(receivablesRupees))}
+          </div>
+          <p className="mt-1 text-xs font-semibold text-ink-soft">
+            {overdueInvoicesCount} overdue invoice(s) • Automated WhatsApp + Sarvam AI schedule active
+          </p>
+        </Link>
+
+        <Link href="/admin/fertilizer-jv/stocks" className="rounded-xl border border-line bg-surface p-5 hover:border-forest">
+          <div className="text-xs font-bold uppercase text-ink-muted">
+            JV Shop Low-Stock Reorder Alerts
+          </div>
+          <div className="mt-1 text-2xl font-bold text-warn">
+            {lowShopStocks.length} Shop SKU(s) Below Threshold
+          </div>
+          <p className="mt-1 text-xs font-semibold text-ink-soft">
+            {lowShopStocks.map((l) => `${l.shop.shopCode}:${l.product.sku}`).join(", ") || "All JV shops stocked"}
           </p>
         </Link>
       </section>
